@@ -12,7 +12,11 @@ module.exports = defineConfig({
 
   fullyParallel: true,
 
+  forbidOnly: !!process.env.CI,
+
   retries: process.env.CI ? 2 : 0,
+
+  workers: process.env.CI ? 2 : undefined,
 
   reporter: [
     ["list"],
@@ -21,14 +25,15 @@ module.exports = defineConfig({
 
   use: {
     baseURL: "https://www.saucedemo.com",
+    testIdAttribute: "data-test",
 
     headless: true,
 
+    actionTimeout: 10_000,
+
     screenshot: "only-on-failure",
-
+    video: "retain-on-failure",
     trace: "retain-on-failure",
-
-    testIdAttribute: "data-test",
   },
 
   projects: [
