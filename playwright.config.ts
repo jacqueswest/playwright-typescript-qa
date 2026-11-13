@@ -27,6 +27,8 @@ module.exports = defineConfig({
     screenshot: "only-on-failure",
 
     trace: "retain-on-failure",
+
+    testIdAttribute: "data-test",
   },
 
   projects: [
