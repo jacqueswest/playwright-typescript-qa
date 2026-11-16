@@ -1,4 +1,10 @@
-const { defineConfig, devices } = require("@playwright/test");
+const { defineConfig, devices } = require("@playwright/test") as typeof import("@playwright/test");
+
+require("dotenv").config();
+
+const { getBaseUrl } =
+  require("./config/environments") as
+  typeof import("./config/environments");
 
 module.exports = defineConfig({
   testDir: "./tests",
@@ -24,7 +30,7 @@ module.exports = defineConfig({
   ],
 
   use: {
-    baseURL: "https://www.saucedemo.com",
+    baseURL: getBaseUrl(),
     testIdAttribute: "data-test",
 
     headless: true,

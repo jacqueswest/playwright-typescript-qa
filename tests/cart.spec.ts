@@ -1,48 +1,51 @@
-import playwright = require("@playwright/test");
-
-const { test, expect } = playwright;
+import fixtures = require("../fixtures/test-fixtures");
+const { test, expect } = fixtures;
 
 test.describe("Shopping cart functionality", () => {
 
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/");
+  test.beforeEach(async ({ loginPage, inventoryPage }) => {
+    await loginPage.navigate();
 
-    await page.getByTestId("username").fill("standard_user");
-    await page.getByTestId("password").fill("secret_sauce");
-    await page.getByTestId("login-button").click();
+    await loginPage.login("standard_user", "secret_sauce");
 
-    await expect(page).toHaveURL(/inventory\.html/);
+    await expect(loginPage.currentPage).toHaveURL(/inventory\.html/);
+
+    await expect(
+      inventoryPage.inventoryContainer
+    ).toBeVisible();
+
   });
 
-  test("should add a product to the cart", async ({ page }) => {
-    await page.getByTestId("add-to-cart-sauce-labs-backpack").click();
+  test("should add a product to the cart", async ({ inventoryPage }) => {
+
+    await inventoryPage.addBackpackToCart();
 
     await expect(
-      page.getByTestId("shopping-cart-badge")
+      inventoryPage.cartBadge
     ).toHaveText("1");
 
-    await page.locator(".shopping_cart_link").click();
+    await inventoryPage.openCart();
 
     await expect(
-      page.getByText("Sauce Labs Backpack", { exact: true })
+      inventoryPage.products.nth(0)
     ).toBeVisible();
   });
 
-  test("should remove a product from the cart", async ({ page }) => {
-    await page.getByTestId("add-to-cart-sauce-labs-backpack").click();
+  test("should remove a product from the cart", async ({ inventoryPage, cartPage }) => {
+    await inventoryPage.addBackpackToCart();
 
     await expect(
-      page.getByTestId("shopping-cart-badge")
+      inventoryPage.cartBadge
     ).toHaveText("1");
 
-    await page.getByTestId("remove-sauce-labs-backpack").click();
+    await cartPage.removeBackpack();
 
     await expect(
-      page.getByTestId("shopping-cart-badge")
+      inventoryPage.cartBadge
     ).toHaveCount(0);
 
     await expect(
-      page.getByTestId("add-to-cart-sauce-labs-backpack")
+      inventoryPage.addToCartButton
     ).toBeVisible();
   });
 

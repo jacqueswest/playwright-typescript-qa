@@ -1,37 +1,29 @@
-import playwright = require("@playwright/test");
+import fixtures = require("../fixtures/test-fixtures");
 
-const { test, expect } = playwright;
+const { test, expect } = fixtures;
 
 test.describe("Inventory functionality", () => {
 
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/");
-
-    await page.getByTestId("username").fill("standard_user");
-    await page.getByTestId("password").fill("secret_sauce");
-    await page.getByTestId("login-button").click();
-
-    await expect(page).toHaveURL(/inventory\.html/);
+  test.beforeEach(async ({ loginPage, inventoryPage }) => {
+    await loginPage.navigate();
+    await loginPage.login("standard_user", "secret_sauce");
+    await expect(loginPage.currentPage).toHaveURL(/inventory\.html/);
   });
 
-  test("should display available products", async ({ page }) => {
-    const products = page.locator(".inventory_item");
+  test("should display available products", async ({ inventoryPage }) => {
+    const products = inventoryPage.products;
 
     await expect(products).toHaveCount(6);
 
     await expect(
-      page.getByText("Sauce Labs Backpack", { exact: true })
+      inventoryPage.inventoryContainer.getByText("Sauce Labs Backpack", { exact: true })
     ).toBeVisible();
   });
 
-  test("should sort products by price low to high", async ({ page }) => {
-    await page.getByTestId("product-sort-container").selectOption("lohi");
+  test("should sort products by price low to high", async ({ inventoryPage }) => {
+    await inventoryPage.sortProducts({ direction: "lohi" });
 
-    const prices = await page.locator(".inventory_item_price").allTextContents();
-
-    const numericPrices = prices.map(price =>
-      Number(price.replace("$", ""))
-    );
+    const numericPrices = (await inventoryPage.getProductPrices());
 
     const sortedPrices = [...numericPrices].sort((a, b) => a - b);
 
@@ -39,14 +31,10 @@ test.describe("Inventory functionality", () => {
   });
 
 
-    test("should sort products by price high to low", async ({ page }) => {
-    await page.getByTestId("product-sort-container").selectOption("hilo");
+    test("should sort products by price high to low", async ({ inventoryPage }) => {
+    await inventoryPage.sortProducts({ direction: "hilo" });
 
-    const prices = await page.locator(".inventory_item_price").allTextContents();
-
-    const numericPrices = prices.map(price =>
-      Number(price.replace("$", ""))
-    );
+    const numericPrices = (await inventoryPage.getProductPrices());
 
     const sortedPrices = [...numericPrices].sort((a, b) => b - a);
 
@@ -54,4 +42,3 @@ test.describe("Inventory functionality", () => {
   });
 
 });
-

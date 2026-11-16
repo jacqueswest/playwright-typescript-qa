@@ -1,46 +1,36 @@
-import playwright = require("@playwright/test");
+import fixtures = require("../fixtures/test-fixtures");
 
-const { test, expect } = playwright;
+const { test, expect } = fixtures;
 
 test.describe("Login functionality", () => {
 
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/");
+  test.beforeEach(async ({ loginPage }) => {
+    await loginPage.navigate();
   });
 
-  test("should display the login page", async ({ page }) => {
-    await expect(page).toHaveTitle("Swag Labs");
+  test("should display the login page", async ({ loginPage }) => {
+    await expect(loginPage.currentPage).toHaveTitle("Swag Labs");
 
-    await expect(
-      page.locator('[data-test="username"]')
-    ).toBeVisible();
+    await expect(loginPage.usernameInput).toBeVisible();
 
-    await expect(
-      page.locator('[data-test="password"]')
-    ).toBeVisible();
+    await expect(loginPage.passwordInput).toBeVisible();
   });
 
-  test("should login with valid credentials", async ({ page }) => {
-    await page.locator('[data-test="username"]').fill("standard_user");
-    await page.locator('[data-test="password"]').fill("secret_sauce");
+  test("should login with valid credentials", async ({ loginPage, inventoryPage }) => {
+    await loginPage.login("standard_user", "secret_sauce");
 
-    await page.locator('[data-test="login-button"]').click();
-
-    await expect(page).toHaveURL(/inventory\.html/);
+    await expect(loginPage.currentPage).toHaveURL(/inventory\.html/);
 
     await expect(
-      page.locator('[data-test="inventory-container"]')
+      inventoryPage.inventoryContainer
     ).toBeVisible();
   });
 
-  test("should display an error for invalid credentials", async ({ page }) => {
-    await page.locator('[data-test="username"]').fill("invalid_user");
-    await page.locator('[data-test="password"]').fill("wrong_password");
-
-    await page.locator('[data-test="login-button"]').click();
+  test("should display an error for invalid credentials", async ({ loginPage }) => {
+    await loginPage.login("invalid_user", "wrong_password");
 
     await expect(
-      page.locator('[data-test="error"]')
+      loginPage.errorMessage
     ).toContainText("Username and password do not match");
   });
 
