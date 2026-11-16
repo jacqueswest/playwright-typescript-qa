@@ -1,37 +1,28 @@
-import playwright = require("@playwright/test");
+import fixtures = require("../fixtures/test-fixtures");
+const { test, expect } = fixtures;
 
-const { test, expect } = playwright;
+test("should allow a logged-in user to logout", async ({ loginPage, inventoryPage }) => {
 
-test("should allow a logged-in user to logout", async ({ page }) => {
+  await loginPage.navigate();
+  await loginPage.login("standard_user", "secret_sauce");
 
-  await page.goto("/");
+  await expect(loginPage.currentPage).toHaveURL(/inventory\.html/);
 
-  await page.locator('[data-test="username"]').fill("standard_user");
-  await page.locator('[data-test="password"]').fill("secret_sauce");
-
-  await page.locator('[data-test="login-button"]').click();
-
-  await expect(page).toHaveURL(/inventory\.html/);
-
-  await page.locator("#react-burger-menu-btn").click();
-
-  await page.locator('[data-test="logout-sidebar-link"]').click();
+  await inventoryPage.logout();
 
   await expect(
-    page.locator('[data-test="login-button"]')
+    loginPage.loginButton
   ).toBeVisible();
 
 });
 
 
-test("should show a username-required error when username is empty", async ({ page }) => {
+test("should show a username-required error when username is empty", async ({ loginPage }) => {
 
-  await page.goto("/");
+  await loginPage.navigate();
 
-  await page.locator('[data-test="login-button"]').click();
+  await loginPage.loginButton.click();
 
-  await expect(page.locator('[data-test="error"]')).toHaveText(
-    "Epic sadface: Username is required"
-  );
+  await expect(loginPage.errorMessage).toHaveText("Epic sadface: Username is required");
 
 });

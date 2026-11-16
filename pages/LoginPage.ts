@@ -12,7 +12,7 @@ class LoginPage {
   async login(username: string, password: string): Promise<void> {
     await this.usernameInput.fill(username);
     await this.passwordInput.fill(password);
-    await this.page.getByTestId("login-button").click();
+    await this.loginButton.click();
   }
 
   // Login page elements
@@ -31,6 +31,10 @@ class LoginPage {
   // Verify page URL through the Page Object
   get currentPage() {
     return this.page;
+  }
+
+  get loginButton() {
+    return this.page.getByTestId("login-button");
   }
 }
 

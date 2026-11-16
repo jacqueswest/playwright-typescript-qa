@@ -35,6 +35,11 @@ class InventoryPage {
     const prices = await this.page.locator(".inventory_item_price").allTextContents();
     return prices.map(price => Number(price.replace("$", "")));
   }
+
+  async logout(): Promise<void> {
+    await this.page.locator("#react-burger-menu-btn").click();
+    await this.page.getByTestId("logout-sidebar-link").click();
+  }
 }
 
 export = { InventoryPage };
