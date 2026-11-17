@@ -1,0 +1,70 @@
+import fixtures = require("../../fixtures/test-fixtures");
+
+const { test, expect } = fixtures;
+
+test.describe("Posts API client", () => {
+
+  test("should retrieve a post", async ({ postsApi }) => {
+    const response = await postsApi.getPost(1);
+
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+
+    expect(body.id).toBe(1);
+    expect(body.userId).toBe(1);
+  });
+
+  test("should create a post", async ({ postsApi }) => {
+    const payload = {
+      userId: 1,
+      title: "Automated API Test",
+      body: "Created using Playwright",
+    };
+
+    const response = await postsApi.createPost(payload);
+
+    expect(response.status()).toBe(201);
+
+    const body = await response.json();
+
+    expect(body).toMatchObject(payload);
+    expect(body.id).toEqual(expect.any(Number));
+  });
+
+  test("should retrieve all posts", async ({ postsApi }) => {
+    const response = await postsApi.getAllPosts();
+
+    expect(response.status()).toBe(200);
+
+    const posts: unknown = await response.json();
+
+    expect(Array.isArray(posts)).toBe(true);
+    if (!Array.isArray(posts)) {
+        throw new Error("Expected an array");
+    }
+    expect(posts.length).toBeGreaterThan(0);
+    
+    for (const post of posts) {
+      expect(post).toEqual(
+        expect.objectContaining({
+          id: expect.any(Number),
+          userId: expect.any(Number),
+          title: expect.any(String),
+          body: expect.any(String),
+        })
+      );
+    }
+
+    const ids = posts.map((post) => post.id);
+    const duplicateIds = [
+      ...new Set(ids.filter((id, index) => ids.indexOf(id) !== index)),
+    ];
+
+    expect(
+      duplicateIds,
+      `Expected unique post IDs; duplicates found: ${duplicateIds.join(", ")}`
+    ).toEqual([]);
+  });
+
+});

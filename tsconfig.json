@@ -12,6 +12,7 @@
   "include": [
     "config/**/*.ts",
     "fixtures/**/*.ts",
+    "api/**/*.ts",
     "pages/**/*.ts",
     "src/**/*.ts",
     "tests/**/*.ts",
