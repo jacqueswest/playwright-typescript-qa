@@ -1,6 +1,10 @@
 import fixtures = require("../../fixtures/test-fixtures");
+import headerUtils = require("../../src/utils/responseHeaders");
+import headerRules = require("../../src/data/headerRules");
 
 const { test, expect } = fixtures;
+const { validateResponseHeaders } = headerUtils;
+const { jsonResponseHeaders } = headerRules;
 
 test.describe("Posts API client", () => {
 
@@ -93,6 +97,68 @@ test("GET - validate response headers", async ({ postsApi }) => {
   if (headers["cache-control"]) {
     expect(headers["cache-control"].length).toBeGreaterThan(0);
   }
+});
+
+test("GET - validate response headers using validateResponseHeaders", async ({ postsApi }) => {
+
+  const response = await postsApi.getPost(1);
+
+  validateResponseHeaders(response, {
+    status: 200,
+    headers: {
+      "Content-Type": {
+        contains: "application/json",
+      },
+
+      "Content-Length": {
+        pattern: /^\d+$/,
+        required: false,
+      },
+
+      "Cache-Control": {
+        contains: "max-age",
+        required: false,
+      },
+    },
+  });
+
+});
+
+test("POST - validate creation response headers", async ({ postsApi }) => {
+
+  const payload = {
+    userId: 1,
+    title: "Header Validation Test",
+    body: "Created using Playwright",
+  };
+
+  const response = await postsApi.createPost(payload);
+
+  validateResponseHeaders(response, {
+    status: 201,
+    headers: {
+      "Content-Type": {
+        contains: "application/json",
+      },
+    },
+  });
+
+  const body = await response.json();
+
+  expect(body).toMatchObject(payload);
+  expect(body.id).toEqual(expect.any(Number));
+
+});
+
+test("GET - validate standard JSON response headers", async ({
+  postsApi,
+}) => {
+  const response = await postsApi.getPost(1);
+
+  validateResponseHeaders(response, {
+    status: 200,
+    headers: jsonResponseHeaders,
+  });
 });
 
 });
