@@ -44,7 +44,7 @@ test.describe("Posts API client", () => {
         throw new Error("Expected an array");
     }
     expect(posts.length).toBeGreaterThan(0);
-    
+
     for (const post of posts) {
       expect(post).toEqual(
         expect.objectContaining({
@@ -66,5 +66,33 @@ test.describe("Posts API client", () => {
       `Expected unique post IDs; duplicates found: ${duplicateIds.join(", ")}`
     ).toEqual([]);
   });
+
+
+test("GET - validate response headers", async ({ postsApi }) => {
+  const response = await postsApi.getPost(1);
+
+  expect(response.status()).toBe(200);
+
+  const headers = response.headers();
+
+  // Validate Content-Type is present
+  expect(headers).toHaveProperty("content-type");
+
+  // Validate response media type
+  expect(headers["content-type"]).toMatch(/^application\/json\b/i);
+
+  // Validate Content-Length, if provided
+  if (headers["content-length"]) {
+    const contentLength = Number(headers["content-length"]);
+
+    expect(Number.isInteger(contentLength)).toBe(true);
+    expect(contentLength).toBeGreaterThan(0);
+  }
+
+  // Validate Cache-Control, if provided
+  if (headers["cache-control"]) {
+    expect(headers["cache-control"].length).toBeGreaterThan(0);
+  }
+});
 
 });
