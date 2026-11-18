@@ -1,0 +1,3 @@
+Playwright Week 7
+File upload automation test
+Expected result: Successful upload

@@ -44,15 +44,25 @@ module.exports = defineConfig({
 
   projects: [
     {
+      name: "auth-setup",
+      testMatch: "**/auth.setup.spec.ts",
+    },
+    {
       name: "chromium",
+      dependencies: ["auth-setup"],
+      testIgnore: "**/auth.setup.spec.ts",
       use: { ...devices["Desktop Chrome"] },
     },
     {
       name: "firefox",
+      dependencies: ["auth-setup"],
+      testIgnore: "**/auth.setup.spec.ts",
       use: { ...devices["Desktop Firefox"] },
     },
     {
       name: "webkit",
+      dependencies: ["auth-setup"],
+      testIgnore: "**/auth.setup.spec.ts",
       use: { ...devices["Desktop Safari"] },
     },
   ],
