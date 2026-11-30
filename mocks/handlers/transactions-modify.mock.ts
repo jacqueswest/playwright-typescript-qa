@@ -32,6 +32,8 @@ export async function mockModifiedPublicTransactions(
         return;
       }
 
+      const originalTransactions = structuredClone(body.results);
+
       // Preserve all original fields except the ones we modify.
       body.results[0] = {
         ...body.results[0],
@@ -39,7 +41,6 @@ export async function mockModifiedPublicTransactions(
         amount: 99999,
       };
 
-      const originalTransactions = structuredClone(body.results);
       // Verify the number of transactions has not changed
       if (body.results.length !== originalTransactions.length) {
         throw new Error("Transaction count changed unexpectedly");
