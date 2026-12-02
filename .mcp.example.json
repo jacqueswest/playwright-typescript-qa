@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "playwright": {
-      "command": "/opt/homebrew/bin/npx",
+      "command": "npx",
       "args": [
         "-y",
         "@playwright/mcp@0.0.86",
@@ -10,10 +10,7 @@
         "chromium",
         "--test-id-attribute",
         "data-test"
-      ],
-      "env": {
-        "PATH": "/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
-      }
+      ]
     }
   }
 }

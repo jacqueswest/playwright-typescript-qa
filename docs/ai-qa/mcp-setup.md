@@ -26,9 +26,46 @@ Playwright Test suite.
   `playwright.config.ts`, and executes tests under `tests/`. It can run
   separately from interactive MCP browsing.
 
+## Portable configuration strategy
+
+- `.mcp.example.json` is the version-controlled MCP configuration template.
+  It uses `"command": "npx"` and pins the Playwright MCP package version.
+- `.mcp.json` is the machine-specific local configuration. Engineers should
+  copy `.mcp.example.json` to `.mcp.json` and adjust the command path if the
+  MCP host cannot resolve `npx` from its process environment.
+- Node.js and npm must be installed and accessible to the process that
+  launches the MCP server. Having them available in an interactive terminal
+  does not necessarily mean they are available to the MCP host.
+- Keep the `@playwright/mcp` package version pinned in the template and local
+  configuration. Avoid replacing the pinned version with an unbounded or
+  floating package reference; this makes the server version explicit and
+  reproducible.
+- The absolute macOS Homebrew executable path in the current local
+  configuration is a workstation-specific workaround, not a universal
+  requirement. Prefer the template's `npx` command where the host's PATH
+  resolves it; otherwise set a valid executable path for that machine.
+
+The template's relevant launcher settings are:
+
+```json
+{
+  "command": "npx",
+  "args": [
+    "-y",
+    "@playwright/mcp@0.0.86",
+    "--isolated",
+    "--browser",
+    "chromium",
+    "--test-id-attribute",
+    "data-test"
+  ]
+}
+```
+
 ## Current configuration and package versions
 
-The inspected `.mcp.json` configures one server:
+The inspected machine-specific `.mcp.json` configures one server and uses an
+absolute executable path and explicit PATH:
 
 ```json
 {
@@ -115,6 +152,11 @@ lookup; it does not make the absolute command path portable.
 No `npx`-not-found error was observed in the recorded browser launch. Thus, a
 PATH issue is a portability risk to check on another machine, not a confirmed
 cause of the missing-browser error.
+
+For a new workstation, start from the version-controlled
+`.mcp.example.json`; use the local `.mcp.json` for any machine-specific
+executable path adjustment. Do not copy the Homebrew path into the shared
+template as though all engineers had that installation layout.
 
 ## Browser isolation
 
