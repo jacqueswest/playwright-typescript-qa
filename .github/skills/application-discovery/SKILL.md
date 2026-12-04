@@ -115,3 +115,63 @@ Before completing the report:
 - Do not generate automated tests unless requested.
 - Do not claim successful execution without evidence.
 - Stop and report if required tools are unavailable.
+
+## Artifact Management
+
+- Treat repository analysis and browser discovery as
+  read-only operations unless explicitly authorised.
+
+- Do not provide output filenames to browser snapshot
+  tools unless file creation has been approved.
+
+- Prefer inline accessibility snapshot results.
+
+- Do not explicitly create, modify, overwrite, delete
+  or restore repository files during discovery.
+
+- Do not invoke file-editing tools to clean up
+  temporary browser artifacts without approval.
+
+- Automatically generated MCP artifacts may be
+  permitted when explicitly authorised and restricted
+  to the configured artifact directory.
+
+- Report any automatically generated artifacts.
+
+- If a tool requires an unauthorised filesystem write,
+  stop and request approval.
+
+- Do not treat cleanup as a justification for an
+  unauthorised file operation.
+
+## Locator Evidence Classification
+
+Classify each locator using one of the following:
+
+- Candidate: identified from an accessibility snapshot
+  or other preliminary evidence.
+
+- DOM verified: the relevant attribute or accessible
+  property was confirmed against the live application.
+
+- Interaction verified: the locator was successfully
+  used to interact with the intended element.
+
+- Uniqueness verified: an explicit locator count
+  confirmed exactly one intended match.
+
+Report the evidence supporting each classification.
+
+Do not claim uniqueness based solely on a successful
+interaction.
+
+## Scope Control
+
+- Establish the scenario inventory before execution.
+- Remain within the authorised feature scope.
+- Do not expand into adjacent features without approval.
+- Record unexecuted scenarios and explain why they
+  were not completed.
+- Distinguish continuous exploratory journeys from
+  independently isolated test scenarios.
+- Do not classify unexecuted scenarios as passed.
